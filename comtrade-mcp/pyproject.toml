@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "comtrade-mcp"
+version = "0.1.0"
+description = "MCP server for UN Comtrade trade statistics: HS-code market scans, partner rankings and trends."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = ["mcp>=1.2", "httpx>=0.25"]
+keywords = ["mcp", "comtrade", "trade-data", "hs-code", "export", "market-research"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+comtrade-mcp = "comtrade_mcp.server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["comtrade_mcp"]
