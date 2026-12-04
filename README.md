@@ -56,7 +56,13 @@ Restart Claude Desktop, then ask things like:
 
 ## API key (optional)
 
-Without a key, each call uses the public preview endpoint: one period per request, at most 500 rows, and a short-term rate limit (the server retries automatically). For heavier use, get a free subscription key at [comtradeplus.un.org](https://comtradeplus.un.org) and set `COMTRADE_API_KEY`. Never commit the key.
+Without a key, each call uses the public preview endpoint: one period per request, at most 500 rows, and a short-term rate limit (the server retries automatically). For heavier use, get a free subscription key at [comtradeplus.un.org](https://comtradeplus.un.org) and put it in a `.env` file in the project folder:
+
+```
+COMTRADE_API_KEY=your-key
+```
+
+`.env` is git-ignored. An environment variable with the same name also works. Never commit the key.
 
 ## Mirror data
 
