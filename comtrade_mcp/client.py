@@ -20,6 +20,7 @@ PREVIEW = f"{BASE}/public/v1/preview/C/{{freq}}/HS"
 FULL = f"{BASE}/data/v1/get/C/{{freq}}/HS"
 
 WORLD = 0
+PREVIEW_LIMIT = 500
 FLOWS = {"M": "Import", "X": "Export"}
 
 # Common names that differ from Comtrade's official labels.
@@ -171,9 +172,15 @@ def fetch(
 
     key = os.getenv("COMTRADE_API_KEY")
     if key:
+        params["maxRecords"] = 250000
         data = _get_json(FULL.format(freq=freq), params, {"Ocp-Apim-Subscription-Key": key})
     else:
         data = _get_json(PREVIEW.format(freq=freq), params)
+        if len(data.get("data") or []) >= PREVIEW_LIMIT:
+            raise RuntimeError(
+                f"Result hit the {PREVIEW_LIMIT}-row limit of the keyless endpoint, so totals would be wrong. "
+                "Narrow the query or set COMTRADE_API_KEY (free at comtradeplus.un.org)."
+            )
 
     if data.get("error"):  # API reports errors in the body
         raise RuntimeError(f"Comtrade API error: {data['error']}")

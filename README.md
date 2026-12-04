@@ -14,7 +14,10 @@ It is built for the question export advisors ask every day: *"For this HS code, 
 |---|---|
 | `search_country` | Comtrade code for "Germany", "DE", "TUR"... (common names like "Turkey" and "Vietnam" work too) |
 | `search_hs` | HS codes by prefix (`0802`) or keyword (`hazelnut`) |
-| `top_importers` | The world's largest importers of an HS code, with share and USD/kg |
+| `market_indicators` | TradeMap-style target-market table seen from one exporter (default Türkiye): imports, world share, USD/kg, value and quantity CAGR, last-year growth, trade balance, the exporter's shipments, market share and destination rank; supplier concentration (HHI) with a key |
+| `top_importers` | The world's largest importers of an HS code: share, USD/kg, CAGR; optional mirror fill |
+| `top_exporters` | The world's largest exporters (the competitor list): share, USD/kg, CAGR |
+| `mirror_imports` | A country's reported imports next to what its partners say they shipped to it |
 | `top_partners` | A country's export destinations or import sources for an HS code |
 | `trend` | Year-by-year values and CAGR for a reporter/partner/HS combination |
 | `trade_flow` | Raw value and weight for a specific query |
@@ -48,16 +51,31 @@ Restart Claude Desktop, then ask things like:
 > Who are the top 10 importers of HS 080222 in 2023, and what do they pay per kg?
 >
 > Where does Türkiye export shelled hazelnuts, and how has Germany's import demand grown since 2019?
+>
+> Build a target-market table for HS 080222 from Türkiye's side. Flag markets that look under-reported.
 
 ## API key (optional)
 
 Without a key, each call uses the public preview endpoint: one period per request, at most 500 rows, and a short-term rate limit (the server retries automatically). For heavier use, get a free subscription key at [comtradeplus.un.org](https://comtradeplus.un.org) and set `COMTRADE_API_KEY`. Never commit the key.
 
+## Mirror data
+
+Some countries report late, partially or not at all. Their real imports can be estimated from what their partners report exporting to them, the method TradeMap uses. Example, HS 080222 (shelled hazelnuts), 2024:
+
+| Country | Own report | Partners' exports to it |
+|---|---|---|
+| Iraq | $0.14M | $2.43M |
+| Poland | $43.0M | $192.1M |
+| Germany | $584.6M | $555.2M (normal CIF/FOB gap) |
+
+`mirror_imports` works without a key. A world-wide mirror scan (`mirror=True`) needs every bilateral row, so it requires `COMTRADE_API_KEY`.
+
 ## Notes on the data
 
 - Values are as reported to UN Comtrade (imports are usually CIF, exports FOB). Recent years fill in gradually as countries report.
 - `top_importers` excludes country groups (EU, ASEAN) to avoid double counting.
-- Mirror data, tariffs and company-level data are out of scope.
+- Out of scope: tariffs (see ITC MacMap), national tariff lines beyond HS6, and company-level data.
+- Without a key, a query that would return more than 500 rows stops with an error instead of returning silently truncated totals.
 
 ## Development
 

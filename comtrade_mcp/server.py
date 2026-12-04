@@ -47,10 +47,40 @@ def top_partners(reporter: str, hs: str, year: str, flow: str = "X", n: int = 15
 
 
 @mcp.tool()
-def top_importers(hs: str, year: str, n: int = 20) -> dict:
-    """Rank the world's largest importing countries for one HS code, with share and USD/kg.
-    The starting point for a target-market shortlist."""
-    return analysis.top_importers(hs, year, n)
+def top_importers(hs: str, year: str, n: int = 20, growth_years: int = 5, mirror: bool = False) -> dict:
+    """Rank the world's largest importing countries for one HS code: value, share, USD/kg and
+    CAGR over `growth_years` (0 to skip). The starting point for a target-market shortlist.
+
+    mirror=True fills countries that don't report, or under-report, with what their partners
+    say they exported to them (needs COMTRADE_API_KEY)."""
+    return analysis.top_importers(hs, year, n, growth_years, mirror)
+
+
+@mcp.tool()
+def top_exporters(hs: str, year: str, n: int = 20, growth_years: int = 5) -> dict:
+    """Rank the world's largest exporting countries for one HS code (the competitor list):
+    value, share, USD/kg and CAGR over `growth_years` (0 to skip)."""
+    return analysis.top_exporters(hs, year, n, growth_years)
+
+
+@mcp.tool()
+def market_indicators(hs: str, year: str, exporter: str = "Türkiye", n: int = 25,
+                      growth_years: int = 5, mirror: bool = False) -> dict:
+    """TradeMap-style target-market table for one HS code, seen from one exporter (default Türkiye).
+
+    Per importing country: imports, share of world imports, USD/kg, value and quantity CAGR,
+    last-year growth, trade balance, the exporter's shipments there, its market share and the
+    market's rank among its destinations. With COMTRADE_API_KEY: supplier concentration (HHI),
+    and mirror=True fills under-reported imports from partner data."""
+    return analysis.market_indicators(hs, year, exporter, n, growth_years, mirror)
+
+
+@mcp.tool()
+def mirror_imports(country: str, hs: str, year: str) -> dict:
+    """Compare a country's own reported imports of an HS code with what its partners report
+    exporting to it, and list the suppliers. Use for markets that report late or poorly
+    (e.g. Iraq). Works without an API key."""
+    return analysis.mirror_imports(country, hs, year)
 
 
 @mcp.tool()
